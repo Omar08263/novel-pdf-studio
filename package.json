@@ -1,0 +1,10 @@
+{
+  "name": "novel-pdf-studio",
+  "version": "1.0.0",
+  "description": "100% Free Open-Source Arabic RTL Novel-to-PDF Publisher with Chapter Picker & 100-Novel Batch Export",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

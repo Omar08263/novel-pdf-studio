@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#b45309" />
+  <title>NovelPDF Studio — استخراج الروايات العربية كـ PDF منظم</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div>
+        <h1>📚 NovelPDF Studio</h1>
+        <p class="sub">استخراج PDF منظم لرواياتك مع اختيار الفصول + استخراج دفعي حتى <b>100 رواية</b> في مرة واحدة (أوفلاين ومجاني 100%)</p>
+      </div>
+      <div class="actions">
+        <button class="btn" id="btnSample">✨ أضف رواية تجريبية</button>
+        <button class="btn primary" id="btnSettings">⚙️ إعدادات استخراج PDF</button>
+      </div>
+    </header>
+
+    <section class="card import-box">
+      <div class="row between wrap">
+        <div>
+          <h2>📥 استيراد روايات (حتى 100 ملف دفعة واحدة)</h2>
+          <p class="muted">يدعم <code>TXT · MD · HTML · JSON</code> — يقطع الفصول العربية والإنجليزية تلقائياً</p>
+        </div>
+        <div class="row wrap">
+          <label class="btn primary" style="cursor:pointer">
+            📂 اختر ملفات (حتى 100)
+            <input type="file" id="fileInput" multiple accept=".txt,.md,.html,.htm,.json" hidden />
+          </label>
+          <button class="btn" id="btnPaste">✍️ لصق رواية يدوياً</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card batch-bar">
+      <div class="row between wrap">
+        <div class="row wrap">
+          <label class="chk"><input type="checkbox" id="selectAll" /> تحديد الكل (الحد الأقصى 100)</label>
+          <span class="pill" id="selectedCount">0 محددة</span>
+        </div>
+        <div class="row wrap">
+          <button class="btn primary" id="btnBatchPdf" disabled>📄 استخراج المحدد كـ PDF منظم (حتى 100 رواية)</button>
+          <button class="btn danger" id="btnClearLib">🗑️ مسح المكتبة</button>
+        </div>
+      </div>
+      <div class="progress-wrap" id="batchProgress" hidden>
+        <div class="progress-bar"><i id="batchFill"></i></div>
+        <small id="batchLabel">جاري التجهيز...</small>
+      </div>
+    </section>
+
+    <section id="library" class="library"></section>
+  </div>
+
+  <!-- Chapter Picker Modal -->
+  <dialog id="chapterModal" class="modal">
+    <div class="modal-head">
+      <h3 id="cmTitle">استخراج PDF</h3>
+      <button class="btn" id="cmClose">✕</button>
+    </div>
+    <div class="row wrap" style="margin:10px 0">
+      <button class="btn" id="cmAll">تحديد كل الفصول</button>
+      <button class="btn" id="cmNone">إلغاء التحديد</button>
+      <label class="range-box">من <input type="number" id="cmFrom" min="1" value="1" /> إلى <input type="number" id="cmTo" min="1" value="1" /> <button class="btn" id="cmApplyRange">تطبيق</button></label>
+    </div>
+    <div id="cmList" class="ch-list"></div>
+    <div class="modal-foot">
+      <span id="cmCount" class="muted"></span>
+      <button class="btn primary" id="cmExport">📄 استخراج PDF الآن</button>
+    </div>
+  </dialog>
+
+  <!-- PDF Settings Modal -->
+  <dialog id="settingsModal" class="modal">
+    <div class="modal-head">
+      <h3>⚙️ إعدادات استخراج PDF</h3>
+      <button class="btn" id="smClose">✕</button>
+    </div>
+    <div class="form-grid">
+      <label>ثيم الصفحة
+        <select id="setTheme">
+          <option value="paper">أبيض طباعي (Paper)</option>
+          <option value="sepia">سيبيا دافئ (Sepia)</option>
+          <option value="night">ليلي (Night)</option>
+        </select>
+      </label>
+      <label>حجم الخط (pt)
+        <input type="number" id="setSize" min="10" max="22" value="13" />
+      </label>
+      <label>تباعد الأسطر
+        <input type="number" id="setLine" min="1.3" max="2.5" step="0.1" value="1.9" />
+      </label>
+      <label class="chk"><input type="checkbox" id="setCover" checked /> إضافة صفحة غلاف</label>
+      <label class="chk"><input type="checkbox" id="setToc" checked /> إضافة فهرس محتويات</label>
+      <label class="chk"><input type="checkbox" id="setBreak" checked /> صفحة جديدة لكل فصل</label>
+    </div>
+    <div class="modal-foot">
+      <button class="btn primary" id="smSave">💾 حفظ الإعدادات</button>
+    </div>
+  </dialog>
+
+  <!-- Paste Novel Modal -->
+  <dialog id="pasteModal" class="modal">
+    <div class="modal-head">
+      <h3>✍️ إضافة رواية يدوياً</h3>
+      <button class="btn" id="pmClose">✕</button>
+    </div>
+    <div class="form-grid">
+      <label>اسم الرواية <input type="text" id="pmTitle" placeholder="مثال: رحلة النور" /></label>
+      <label>الكاتب (اختياري) <input type="text" id="pmAuthor" placeholder="اسم الكاتب" /></label>
+      <label style="grid-column:1/-1">نص الرواية (اكتب «الفصل 1» في سطر جديد لفصل الفصول تلقائياً)
+        <textarea id="pmBody" rows="8" placeholder="الفصل 1: البداية&#10;كان يا ما كان...&#10;&#10;الفصل 2: الرحلة&#10;وفي الصباح..."></textarea>
+      </label>
+    </div>
+    <div class="modal-foot">
+      <button class="btn primary" id="pmAdd">➕ إضافة للمكتبة</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
