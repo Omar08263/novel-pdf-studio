@@ -1,7 +1,7 @@
 // Smart Arabic & English Novel Chapter Parser (TXT, MD, HTML, JSON)
 export const MAX_BATCH_NOVELS = 100;
 
-const CHAPTER_HEADING_RE = /^(?:#{1,3}\s+.+|(?:الفصل|فصل|الباب|باب|الجزء|جزء|المقدمة|الخاتمة|تمهيد|برولوج)\b[^\n]{0,120}|(?:chapter|part|prologue|epilogue)\s+[^\n]{0,120})$/i;
+const CHAPTER_HEADING_RE = /^(?:#{1,3}\s+.+|(?:الفصل|فصل|الباب|باب|الجزء|جزء|المقدمة|الخاتمة|تمهيد|برولوج)(?=\s|$|:)[^\n]{0,120}|(?:chapter|part|prologue|epilogue)(?=\s|$|:)[^\n]{0,120})$/i;
 
 export function escapeHtml(str) {
   return String(str ?? '')
